@@ -1,0 +1,338 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core Security Primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isVerifiedUser() && request.auth.uid == uid;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidRegion(r) {
+      return r in ['Asia', 'North America', 'South America', 'Europe', 'Africa', 'Oceania'];
+    }
+
+    function isValidDeviceType(d) {
+      return d in ['MOBILE', 'TABLET', 'LAPTOP', 'OTHER'];
+    }
+
+    function isValidPublicProfile(data) {
+      return data.keys().hasAll(['uid', 'leid', 'displayName', 'region', 'level', 'updatedAt'])
+        && data.keys().hasOnly([
+          'uid', 'leid', 'username', 'displayName', 'avatarColor',
+          'avatarInitials', 'region', 'level', 'verified', 'updatedAt'
+        ])
+        && data.uid is string && data.uid == request.auth.uid && data.uid.size() <= 128
+        && data.leid is string && data.leid.size() <= 24 && data.leid.matches('^LEID-[0-9]{6,}$')
+        && (!('username' in data) || (data.username is string && data.username.size() <= 32))
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 32
+        && (!('avatarColor' in data) || (data.avatarColor is string && data.avatarColor.size() <= 16 && data.avatarColor.matches('^#[0-9A-Fa-f]{6}$')))
+        && (!('avatarInitials' in data) || (data.avatarInitials is string && data.avatarInitials.size() <= 4))
+        && data.region is string && data.region.size() <= 32 && isValidRegion(data.region)
+        && data.level is int && data.level >= 1 && data.level <= 999
+        && (!('verified' in data) || data.verified is bool)
+        && data.updatedAt == request.time;
+    }
+
+    function isValidUserAccount(data) {
+      return data.keys().hasAll(['uid', 'leid', 'displayName', 'region', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'uid', 'leid', 'email', 'username', 'displayName',
+          'region', 'devicePreferred', 'createdAt', 'updatedAt'
+        ])
+        && data.uid is string && data.uid == request.auth.uid && data.uid.size() <= 128
+        && data.leid is string && data.leid.size() <= 24 && data.leid.matches('^LEID-[0-9]{6,}$')
+        && (!('email' in data) || (data.email is string && data.email.size() <= 160))
+        && (!('username' in data) || (data.username is string && data.username.size() <= 32))
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 32
+        && data.region is string && data.region.size() <= 32 && isValidRegion(data.region)
+        && (!('devicePreferred' in data) || (data.devicePreferred is string && data.devicePreferred.size() <= 16 && isValidDeviceType(data.devicePreferred)))
+        && data.createdAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidPlayerStats(data) {
+      return data.keys().hasAll(['uid', 'leid', 'level', 'xp', 'wins', 'losses', 'kills', 'deaths', 'updatedAt'])
+        && data.keys().hasOnly([
+          'uid', 'leid', 'level', 'xp', 'totalMatches', 'wins', 'losses',
+          'kills', 'deaths', 'favoriteMode', 'favoriteWeapon', 'updatedAt'
+        ])
+        && data.uid is string && data.uid == request.auth.uid && data.uid.size() <= 128
+        && data.leid is string && data.leid.size() <= 24 && data.leid.matches('^LEID-[0-9]{6,}$')
+        && data.level is int && data.level >= 1 && data.level <= 999
+        && data.xp is int && data.xp >= 0 && data.xp <= 100000000
+        && (!('totalMatches' in data) || (data.totalMatches is int && data.totalMatches >= 0))
+        && data.wins is int && data.wins >= 0
+        && data.losses is int && data.losses >= 0
+        && data.kills is int && data.kills >= 0
+        && data.deaths is int && data.deaths >= 0
+        && (!('favoriteMode' in data) || (data.favoriteMode is string && data.favoriteMode.size() <= 48))
+        && (!('favoriteWeapon' in data) || (data.favoriteWeapon is string && data.favoriteWeapon.size() <= 48))
+        && data.updatedAt == request.time;
+    }
+
+    function isValidLeaderboardRecord(data) {
+      return data.keys().hasAll(['uid', 'leid', 'displayName', 'region', 'level', 'xp', 'wins', 'kills', 'updatedAt'])
+        && data.keys().hasOnly([
+          'uid', 'leid', 'displayName', 'avatarColor', 'avatarInitials',
+          'region', 'level', 'xp', 'wins', 'kills', 'deaths', 'updatedAt'
+        ])
+        && data.uid is string && data.uid == request.auth.uid && data.uid.size() <= 128
+        && data.leid is string && data.leid.size() <= 24 && data.leid.matches('^LEID-[0-9]{6,}$')
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 32
+        && (!('avatarColor' in data) || (data.avatarColor is string && data.avatarColor.size() <= 16 && data.avatarColor.matches('^#[0-9A-Fa-f]{6}$')))
+        && (!('avatarInitials' in data) || (data.avatarInitials is string && data.avatarInitials.size() <= 4))
+        && data.region is string && data.region.size() <= 32 && isValidRegion(data.region)
+        && data.level is int && data.level >= 1 && data.level <= 999
+        && data.xp is int && data.xp >= 0 && data.xp <= 100000000
+        && data.wins is int && data.wins >= 0
+        && data.kills is int && data.kills >= 0
+        && (!('deaths' in data) || (data.deaths is int && data.deaths >= 0))
+        && data.updatedAt == request.time;
+    }
+
+    function isValidFriendRequest(data) {
+      return data.keys().hasAll(['fromUid', 'fromLeid', 'fromDisplayName', 'toUid', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['fromUid', 'fromLeid', 'fromDisplayName', 'toUid', 'status', 'createdAt', 'updatedAt'])
+        && data.fromUid is string && isValidId(data.fromUid)
+        && data.fromLeid is string && data.fromLeid.size() <= 24 && data.fromLeid.matches('^LEID-[0-9]{6,}$')
+        && data.fromDisplayName is string && data.fromDisplayName.size() >= 1 && data.fromDisplayName.size() <= 32
+        && data.toUid is string && isValidId(data.toUid) && data.toUid != data.fromUid
+        && data.status is string && data.status.size() <= 16 && data.status in ['pending', 'accepted', 'rejected']
+        && data.createdAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidNotification(data) {
+      return data.keys().hasAll(['toUid', 'fromUid', 'type', 'title', 'body', 'read', 'createdAt'])
+        && data.keys().hasOnly(['toUid', 'fromUid', 'fromDisplayName', 'type', 'title', 'body', 'serverId', 'read', 'createdAt'])
+        && data.toUid is string && isValidId(data.toUid)
+        && data.fromUid is string && isValidId(data.fromUid)
+        && (!('fromDisplayName' in data) || (data.fromDisplayName is string && data.fromDisplayName.size() <= 32))
+        && data.type is string && data.type.size() <= 24 && data.type in ['friend_request', 'server_invite', 'account_alert']
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 80
+        && data.body is string && data.body.size() >= 1 && data.body.size() <= 200
+        && (!('serverId' in data) || (data.serverId is string && data.serverId.size() <= 64))
+        && data.read is bool
+        && data.createdAt is timestamp;
+    }
+
+    function isValidServerMetadata(data) {
+      return data.keys().hasAll([
+          'serverId', 'name', 'region', 'ownerUid', 'visibility', 'mapId',
+          'mode', 'maxPlayers', 'playerCount', 'status', 'lastHeartbeat', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'serverId', 'name', 'region', 'ownerUid', 'ownerLeid', 'ownerDisplay',
+          'visibility', 'mapId', 'mode', 'maxPlayers', 'playerCount', 'status',
+          'lastHeartbeat', 'createdAt'
+        ])
+        && data.serverId is string && isValidId(data.serverId) && data.serverId.size() <= 64
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 48
+        && data.region is string && data.region.size() <= 32 && isValidRegion(data.region)
+        && data.ownerUid is string && isValidId(data.ownerUid)
+        && (!('ownerLeid' in data) || (data.ownerLeid is string && data.ownerLeid.size() <= 24))
+        && (!('ownerDisplay' in data) || (data.ownerDisplay is string && data.ownerDisplay.size() <= 32))
+        && data.visibility is string && data.visibility.size() <= 16 && data.visibility in ['public', 'private']
+        && data.mapId is string && data.mapId.size() >= 1 && data.mapId.size() <= 32
+        && data.mode is string && data.mode.size() >= 1 && data.mode.size() <= 32
+        && data.maxPlayers is int && data.maxPlayers >= 2 && data.maxPlayers <= 16
+        && data.playerCount is int && data.playerCount >= 0 && data.playerCount <= data.maxPlayers
+        && data.status is string && data.status.size() <= 16 && data.status in ['waiting', 'in_progress', 'offline']
+        && data.lastHeartbeat == request.time
+        && data.createdAt is timestamp;
+    }
+
+    // Boot connection check document
+    match /test/connection {
+      allow get: if true;
+      allow list, write: if false;
+    }
+
+    // Server-authoritative collections (strictly denied to client SDKs; accessed only via Admin SDK)
+    match /accounts/{accountId} {
+      allow read, write: if false;
+    }
+    match /usernames/{username} {
+      allow read, write: if false;
+    }
+    match /firebaseUids/{uid} {
+      allow read, write: if false;
+    }
+    match /sessions/{sessionId} {
+      allow read, write: if false;
+    }
+    match /friendships/{friendshipId} {
+      allow read, write: if false;
+    }
+    match /serverInvites/{inviteId} {
+      allow read, write: if false;
+    }
+    match /matchHistory/{matchId} {
+      allow read, write: if false;
+    }
+    match /counters/{counterId} {
+      allow read, write: if false;
+    }
+    match /emails/{emailKey} {
+      allow read, write: if false;
+    }
+    match /passwordResets/{resetId} {
+      allow read, write: if false;
+    }
+    match /emailVerifications/{verificationId} {
+      allow read, write: if false;
+    }
+
+    // Public LEID profiles (zero PII)
+    match /publicProfiles/{uid} {
+      allow get: if isValidId(uid) && isSignedIn();
+      allow list: if isSignedIn() && resource.data.level >= 1;
+      allow create: if isValidId(uid) && isOwner(uid) && isValidPublicProfile(incoming());
+      allow update: if isValidId(uid) && isOwner(uid) && isValidPublicProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().leid == existing().leid
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'username', 'displayName', 'avatarColor', 'avatarInitials', 'region', 'level', 'verified', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    // Private user accounts (strict owner-only PII isolation)
+    match /users/{uid} {
+      allow get: if isValidId(uid) && isOwner(uid);
+      allow list: if false;
+      allow create: if isValidId(uid) && isOwner(uid) && isValidUserAccount(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(uid) && isOwner(uid) && isValidUserAccount(incoming())
+        && incoming().uid == existing().uid
+        && incoming().leid == existing().leid
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'region', 'devicePreferred', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    // Operator career statistics
+    match /stats/{uid} {
+      allow get: if isValidId(uid) && isSignedIn();
+      allow list: if false;
+      allow create: if isValidId(uid) && isOwner(uid) && isValidPlayerStats(incoming());
+      allow update: if isValidId(uid) && isOwner(uid) && isValidPlayerStats(incoming())
+        && incoming().uid == existing().uid
+        && incoming().leid == existing().leid
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'level', 'xp', 'totalMatches', 'wins', 'losses', 'kills', 'deaths',
+          'favoriteMode', 'favoriteWeapon', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    // Public leaderboard records
+    match /leaderboard/{uid} {
+      allow get: if isValidId(uid);
+      allow list: if resource.data.xp >= 0;
+      allow create: if isValidId(uid) && isOwner(uid) && isValidLeaderboardRecord(incoming());
+      allow update: if isValidId(uid) && isOwner(uid) && isValidLeaderboardRecord(incoming())
+        && incoming().uid == existing().uid
+        && incoming().leid == existing().leid
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'avatarColor', 'avatarInitials', 'region', 'level', 'xp', 'wins', 'kills', 'deaths', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    // Directed friend requests with sender/recipient separation & terminal locking
+    match /friendRequests/{requestId} {
+      allow get: if isValidId(requestId) && isVerifiedUser()
+        && (existing().fromUid == request.auth.uid || existing().toUid == request.auth.uid);
+      allow list: if isVerifiedUser()
+        && (resource.data.fromUid == request.auth.uid || resource.data.toUid == request.auth.uid);
+      allow create: if isValidId(requestId) && isVerifiedUser()
+        && isValidFriendRequest(incoming())
+        && incoming().fromUid == request.auth.uid
+        && incoming().status == 'pending'
+        && incoming().createdAt == request.time
+        && exists(/databases/$(database)/documents/publicProfiles/$(incoming().toUid));
+      allow update: if isValidId(requestId) && isVerifiedUser()
+        && isValidFriendRequest(incoming())
+        && existing().status == 'pending'
+        && incoming().fromUid == existing().fromUid
+        && incoming().toUid == existing().toUid
+        && incoming().fromLeid == existing().fromLeid
+        && incoming().fromDisplayName == existing().fromDisplayName
+        && incoming().createdAt == existing().createdAt
+        && existing().toUid == request.auth.uid
+        && incoming().status in ['accepted', 'rejected']
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if isValidId(requestId) && isVerifiedUser()
+        && (existing().fromUid == request.auth.uid || existing().toUid == request.auth.uid);
+    }
+
+    // User-scoped notifications
+    match /notifications/{notificationId} {
+      allow get: if isValidId(notificationId) && isVerifiedUser() && existing().toUid == request.auth.uid;
+      allow list: if isVerifiedUser() && resource.data.toUid == request.auth.uid;
+      allow create: if isValidId(notificationId) && isVerifiedUser()
+        && isValidNotification(incoming())
+        && incoming().fromUid == request.auth.uid
+        && incoming().read == false
+        && incoming().createdAt == request.time
+        && exists(/databases/$(database)/documents/publicProfiles/$(incoming().toUid));
+      allow update: if isValidId(notificationId) && isVerifiedUser()
+        && isValidNotification(incoming())
+        && existing().toUid == request.auth.uid
+        && incoming().toUid == existing().toUid
+        && incoming().fromUid == existing().fromUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['read']);
+      allow delete: if isValidId(notificationId) && isVerifiedUser() && existing().toUid == request.auth.uid;
+    }
+
+    // Active multiplayer server metadata (gameplay runs over WebSocket)
+    match /servers/{serverId} {
+      allow get: if isValidId(serverId);
+      allow list: if resource.data.status != 'offline';
+      allow create: if isValidId(serverId) && isVerifiedUser()
+        && isValidServerMetadata(incoming())
+        && incoming().serverId == serverId
+        && incoming().ownerUid == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(serverId) && isVerifiedUser()
+        && isValidServerMetadata(incoming())
+        && existing().status != 'offline'
+        && existing().ownerUid == request.auth.uid
+        && incoming().serverId == existing().serverId
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'playerCount', 'status', 'mapId', 'mode', 'lastHeartbeat'
+        ]);
+      allow delete: if isValidId(serverId) && isVerifiedUser() && existing().ownerUid == request.auth.uid;
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "hosting": {
+    "public": "dist",
+    "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
+    "rewrites": [
+      { "source": "/mobile/**", "destination": "/index.html" },
+      { "source": "/table/**", "destination": "/index.html" },
+      { "source": "/laptop/**", "destination": "/index.html" },
+      { "source": "/other/**", "destination": "/index.html" },
+      { "source": "**", "destination": "/index.html" }
+    ]
+  }
+}

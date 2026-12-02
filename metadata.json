@@ -1,0 +1,8 @@
+{
+  "name": "LEFPS",
+  "description": "3D tactical first-person shooter with offline bot modes, local LAN/hotspot multiplayer, authoritative online servers, LEID accounts, friends, and global leaderboards.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

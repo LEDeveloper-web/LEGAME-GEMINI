@@ -1,0 +1,345 @@
+{
+  "entities": {
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "Public LEFPS operator identity without PII",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "leid": { "type": "string", "maxLength": 24, "pattern": "^LEID-[0-9]{6,}$" },
+        "username": { "type": "string", "maxLength": 32 },
+        "displayName": { "type": "string", "maxLength": 32 },
+        "avatarColor": { "type": "string", "maxLength": 16, "pattern": "^#[0-9A-Fa-f]{6}$" },
+        "avatarInitials": { "type": "string", "maxLength": 4 },
+        "region": { "type": "string", "maxLength": 32 },
+        "level": { "type": "integer" },
+        "verified": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "leid", "displayName", "region", "level", "updatedAt"]
+    },
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Private owner LEFPS account record including PII",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "leid": { "type": "string", "maxLength": 24, "pattern": "^LEID-[0-9]{6,}$" },
+        "email": { "type": "string", "maxLength": 160 },
+        "username": { "type": "string", "maxLength": 32 },
+        "displayName": { "type": "string", "maxLength": 32 },
+        "region": { "type": "string", "maxLength": 32 },
+        "devicePreferred": { "type": "string", "enum": ["MOBILE", "TABLET", "LAPTOP", "OTHER"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "leid", "displayName", "region", "createdAt", "updatedAt"]
+    },
+    "PlayerStats": {
+      "title": "PlayerStats",
+      "description": "Synchronized career combat statistics for a LEFPS operator",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "leid": { "type": "string", "maxLength": 24, "pattern": "^LEID-[0-9]{6,}$" },
+        "level": { "type": "integer" },
+        "xp": { "type": "integer" },
+        "totalMatches": { "type": "integer" },
+        "wins": { "type": "integer" },
+        "losses": { "type": "integer" },
+        "kills": { "type": "integer" },
+        "deaths": { "type": "integer" },
+        "favoriteMode": { "type": "string", "maxLength": 48 },
+        "favoriteWeapon": { "type": "string", "maxLength": 48 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "leid", "level", "xp", "wins", "losses", "kills", "deaths", "updatedAt"]
+    },
+    "LeaderboardRecord": {
+      "title": "LeaderboardRecord",
+      "description": "Public leaderboard summary record",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "leid": { "type": "string", "maxLength": 24, "pattern": "^LEID-[0-9]{6,}$" },
+        "displayName": { "type": "string", "maxLength": 32 },
+        "avatarColor": { "type": "string", "maxLength": 16, "pattern": "^#[0-9A-Fa-f]{6}$" },
+        "avatarInitials": { "type": "string", "maxLength": 4 },
+        "region": { "type": "string", "maxLength": 32 },
+        "level": { "type": "integer" },
+        "xp": { "type": "integer" },
+        "wins": { "type": "integer" },
+        "kills": { "type": "integer" },
+        "deaths": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "leid", "displayName", "region", "level", "xp", "wins", "kills", "updatedAt"]
+    },
+    "FriendRequestRecord": {
+      "title": "FriendRequestRecord",
+      "description": "Directed friend request between two LEFPS operators",
+      "type": "object",
+      "properties": {
+        "fromUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fromLeid": { "type": "string", "maxLength": 24, "pattern": "^LEID-[0-9]{6,}$" },
+        "fromDisplayName": { "type": "string", "maxLength": 32 },
+        "toUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "status": { "type": "string", "enum": ["pending", "accepted", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fromUid", "fromLeid", "fromDisplayName", "toUid", "status", "createdAt", "updatedAt"]
+    },
+    "NotificationRecord": {
+      "title": "NotificationRecord",
+      "description": "Friend request or server invitation notification",
+      "type": "object",
+      "properties": {
+        "toUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fromUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fromDisplayName": { "type": "string", "maxLength": 32 },
+        "type": { "type": "string", "enum": ["friend_request", "server_invite", "account_alert"] },
+        "title": { "type": "string", "maxLength": 80 },
+        "body": { "type": "string", "maxLength": 200 },
+        "serverId": { "type": "string", "maxLength": 64 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["toUid", "fromUid", "type", "title", "body", "read", "createdAt"]
+    },
+    "ServerMetadata": {
+      "title": "ServerMetadata",
+      "description": "Active LEFPS multiplayer server metadata (gameplay runs over WebSocket)",
+      "type": "object",
+      "properties": {
+        "serverId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 48 },
+        "region": { "type": "string", "maxLength": 32 },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerLeid": { "type": "string", "maxLength": 24 },
+        "ownerDisplay": { "type": "string", "maxLength": 32 },
+        "visibility": { "type": "string", "enum": ["public", "private"] },
+        "mapId": { "type": "string", "maxLength": 32 },
+        "mode": { "type": "string", "maxLength": 32 },
+        "maxPlayers": { "type": "integer" },
+        "playerCount": { "type": "integer" },
+        "status": { "type": "string", "enum": ["waiting", "in_progress", "offline"] },
+        "lastHeartbeat": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["serverId", "name", "region", "ownerUid", "visibility", "mapId", "mode", "maxPlayers", "playerCount", "status", "lastHeartbeat", "createdAt"]
+    },
+    "ServerAccount": {
+      "title": "ServerAccount",
+      "description": "Server-authoritative LEID account record (client SDK denied)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "integer" },
+        "uid": { "type": "string", "maxLength": 128 },
+        "leid": { "type": "string", "maxLength": 24, "pattern": "^LEID-[0-9]{6,}$" },
+        "username": { "type": "string", "maxLength": 32 },
+        "displayName": { "type": "string", "maxLength": 32 },
+        "email": { "type": "string", "maxLength": 160 },
+        "verified": { "type": "boolean" },
+        "region": { "type": "string", "maxLength": 32 },
+        "level": { "type": "integer" },
+        "xp": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "uid", "leid", "username", "displayName", "region", "level", "xp", "createdAt"]
+    },
+    "DeviceSession": {
+      "title": "DeviceSession",
+      "description": "Server-authoritative cross-device session token hash record (client SDK denied)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "integer" },
+        "tokenHash": { "type": "string", "maxLength": 128 },
+        "accountId": { "type": "integer" },
+        "deviceType": { "type": "string", "enum": ["MOBILE", "TABLET", "LAPTOP", "OTHER"] },
+        "deviceName": { "type": "string", "maxLength": 64 },
+        "lastSeenAt": { "type": "string", "format": "date-time" },
+        "expiresAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "tokenHash", "accountId", "deviceType", "expiresAt", "createdAt"]
+    },
+    "FriendshipLink": {
+      "title": "FriendshipLink",
+      "description": "Server-authoritative bidirectional friendship/block state (client SDK denied)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "integer" },
+        "requesterId": { "type": "integer" },
+        "addresseeId": { "type": "integer" },
+        "pairKey": { "type": "string", "maxLength": 64 },
+        "status": { "type": "string", "enum": ["pending", "accepted", "blocked"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "requesterId", "addresseeId", "pairKey", "status", "createdAt", "updatedAt"]
+    },
+    "ServerInvite": {
+      "title": "ServerInvite",
+      "description": "Server-authoritative multiplayer invite record (client SDK denied)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "integer" },
+        "serverId": { "type": "string", "maxLength": 64 },
+        "serverName": { "type": "string", "maxLength": 48 },
+        "fromAccountId": { "type": "integer" },
+        "toAccountId": { "type": "integer" },
+        "status": { "type": "string", "enum": ["pending", "accepted", "declined"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "serverId", "serverName", "fromAccountId", "toAccountId", "status", "createdAt"]
+    },
+    "MatchHistoryEntry": {
+      "title": "MatchHistoryEntry",
+      "description": "Server-authoritative validated match history entry (client SDK denied)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "integer" },
+        "accountId": { "type": "integer" },
+        "mode": { "type": "string", "maxLength": 48 },
+        "mapId": { "type": "string", "maxLength": 32 },
+        "kills": { "type": "integer" },
+        "deaths": { "type": "integer" },
+        "won": { "type": "boolean" },
+        "xpEarned": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "accountId", "mode", "mapId", "kills", "deaths", "won", "xpEarned", "createdAt"]
+    },
+    "SystemCounter": {
+      "title": "SystemCounter",
+      "description": "Server-authoritative atomic ID sequence counters (client SDK denied)",
+      "type": "object",
+      "properties": {
+        "nextAccountId": { "type": "integer" },
+        "nextSessionId": { "type": "integer" },
+        "nextFriendshipId": { "type": "integer" },
+        "nextInviteId": { "type": "integer" },
+        "nextMatchId": { "type": "integer" }
+      }
+    },
+    "EmailReservation": {
+      "title": "EmailReservation",
+      "description": "Server-authoritative unique email reservation index (client SDK denied)",
+      "type": "object",
+      "properties": {
+        "accountId": { "type": "integer" },
+        "emailHash": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["accountId", "emailHash"]
+    },
+    "PasswordResetCode": {
+      "title": "PasswordResetCode",
+      "description": "Server-authoritative hashed 6-digit email password reset challenge (client SDK denied)",
+      "type": "object",
+      "properties": {
+        "accountId": { "type": "integer" },
+        "salt": { "type": "string", "maxLength": 64 },
+        "codeHash": { "type": "string", "maxLength": 128 },
+        "attempts": { "type": "integer" },
+        "maxAttempts": { "type": "integer" },
+        "used": { "type": "boolean" },
+        "lastSentAt": { "type": "string", "format": "date-time" },
+        "expiresAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["accountId", "salt", "codeHash", "attempts", "maxAttempts", "used", "lastSentAt", "expiresAt", "createdAt"]
+    },
+    "EmailVerificationCode": {
+      "title": "EmailVerificationCode",
+      "description": "Server-authoritative hashed 6-digit registration/email verification code (client SDK denied)",
+      "type": "object",
+      "properties": {
+        "accountId": { "type": "integer" },
+        "salt": { "type": "string", "maxLength": 64 },
+        "codeHash": { "type": "string", "maxLength": 128 },
+        "attempts": { "type": "integer" },
+        "maxAttempts": { "type": "integer" },
+        "used": { "type": "boolean" },
+        "lastSentAt": { "type": "string", "format": "date-time" },
+        "expiresAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["accountId", "salt", "codeHash", "attempts", "maxAttempts", "used", "lastSentAt", "expiresAt", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/publicProfiles/{uid}": {
+      "schema": { "$ref": "#/entities/PublicProfile" },
+      "description": "Public operator profile cards (no email or PII)"
+    },
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Owner-only private LEFPS account document"
+    },
+    "/stats/{uid}": {
+      "schema": { "$ref": "#/entities/PlayerStats" },
+      "description": "Operator career statistics synced with backend"
+    },
+    "/leaderboard/{uid}": {
+      "schema": { "$ref": "#/entities/LeaderboardRecord" },
+      "description": "Public leaderboard ranking projection"
+    },
+    "/friendRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/FriendRequestRecord" },
+      "description": "Directed friend requests"
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/NotificationRecord" },
+      "description": "User-scoped notifications for invites and friend requests"
+    },
+    "/servers/{serverId}": {
+      "schema": { "$ref": "#/entities/ServerMetadata" },
+      "description": "Active multiplayer room metadata (real-time FPS state stays on WebSocket)"
+    },
+    "/accounts/{accountId}": {
+      "schema": { "$ref": "#/entities/ServerAccount" },
+      "description": "Server-authoritative LEID accounts (Admin SDK only)"
+    },
+    "/usernames/{username}": {
+      "schema": { "$ref": "#/entities/SystemCounter" },
+      "description": "Server-authoritative username reservation index (Admin SDK only)"
+    },
+    "/firebaseUids/{uid}": {
+      "schema": { "$ref": "#/entities/SystemCounter" },
+      "description": "Server-authoritative Firebase UID to LEID account index (Admin SDK only)"
+    },
+    "/sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/DeviceSession" },
+      "description": "Server-authoritative cross-device session tokens (Admin SDK only)"
+    },
+    "/friendships/{friendshipId}": {
+      "schema": { "$ref": "#/entities/FriendshipLink" },
+      "description": "Server-authoritative friend relationships (Admin SDK only)"
+    },
+    "/serverInvites/{inviteId}": {
+      "schema": { "$ref": "#/entities/ServerInvite" },
+      "description": "Server-authoritative game room invitations (Admin SDK only)"
+    },
+    "/matchHistory/{matchId}": {
+      "schema": { "$ref": "#/entities/MatchHistoryEntry" },
+      "description": "Server-authoritative validated online match results (Admin SDK only)"
+    },
+    "/counters/{counterId}": {
+      "schema": { "$ref": "#/entities/SystemCounter" },
+      "description": "Server-authoritative sequential ID counters (Admin SDK only)"
+    },
+    "/emails/{emailKey}": {
+      "schema": { "$ref": "#/entities/EmailReservation" },
+      "description": "Server-authoritative email uniqueness reservation index (Admin SDK only)"
+    },
+    "/passwordResets/{resetId}": {
+      "schema": { "$ref": "#/entities/PasswordResetCode" },
+      "description": "Server-authoritative hashed password reset email codes (Admin SDK only)"
+    },
+    "/emailVerifications/{verificationId}": {
+      "schema": { "$ref": "#/entities/EmailVerificationCode" },
+      "description": "Server-authoritative hashed registration and email verification codes (Admin SDK only)"
+    }
+  }
+}
